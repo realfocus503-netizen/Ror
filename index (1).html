@@ -1,0 +1,2289 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bara & Tinta Merdeka — Upaya Mempertahankan Kemerdekaan Indonesia (1945–1949)</title>
+  <meta name="description" content="Eksplorasi visual interaktif mengenai upaya mempertahankan kemerdekaan Indonesia melalui Jalur Diplomasi (Perjanjian Roem-Royen) dan Revolusi Fisik (Bandung Lautan Api)." />
+  
+  <!-- Archival Editorial Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & MINIMALIST ARCHIVAL PALETTE
+       ========================================================================== */
+    :root {
+      --bg-paper: #F6F4EF;
+      --bg-stone: #ECE8DF;
+      --bg-card: #FAF9F5;
+      --bg-dark: #131211;
+      --bg-dark-elevated: #1D1B19;
+      
+      --ink-primary: #171614;
+      --ink-secondary: #524F49;
+      --ink-muted: #847F76;
+      --ink-light: #F6F4EF;
+      --ink-light-muted: #A8A298;
+
+      /* Thematic Accents */
+      --accent-crimson: #A62626;      /* Merah Perjuangan / Bara */
+      --accent-ember: #D95D24;        /* Api Bandung */
+      --accent-diplomacy: #8C6A36;    /* Tinta Emas / Segel Diplomasi */
+      --accent-diplomacy-bg: rgba(140, 106, 54, 0.08);
+      --accent-crimson-bg: rgba(166, 38, 38, 0.08);
+
+      --border-subtle: rgba(23, 22, 20, 0.11);
+      --border-dark: rgba(246, 244, 239, 0.14);
+
+      /* After Effects Easing Curves */
+      --ae-expo-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ae-quint-in-out: cubic-bezier(0.83, 0, 0.17, 1);
+      --ae-back-out: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      background-color: var(--bg-paper);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      overflow-x: hidden;
+      scrollbar-width: thin;
+      scrollbar-color: var(--accent-crimson) var(--bg-stone);
+    }
+
+    body {
+      position: relative;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    ::selection {
+      background: var(--accent-crimson);
+      color: var(--bg-paper);
+    }
+
+    /* ==========================================================================
+       2. AFTER EFFECTS AMBIENT LAYERS (GRAIN, CANVAS, CURSOR, PROGRESS)
+       ========================================================================== */
+    /* Film Grain Texture */
+    .ae-grain {
+      position: fixed;
+      inset: -50%;
+      width: 200%;
+      height: 200%;
+      pointer-events: none;
+      z-index: 9990;
+      opacity: 0.032;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+      animation: grainShift 0.6s steps(2) infinite;
+    }
+
+    @keyframes grainShift {
+      0% { transform: translate(0, 0); }
+      25% { transform: translate(-2%, 2%); }
+      50% { transform: translate(2%, -1%); }
+      75% { transform: translate(-1%, -2%); }
+      100% { transform: translate(1%, 1%); }
+    }
+
+    /* Interactive Particle Canvas */
+    #mograph-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Top Scroll Timeline Scrubber (AE Playhead) */
+    .ae-playhead-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: rgba(23, 22, 20, 0.06);
+      z-index: 9995;
+    }
+
+    .ae-playhead-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-diplomacy), var(--accent-crimson), var(--accent-ember));
+      transform-origin: left;
+      transition: width 0.08s linear;
+    }
+
+    /* Custom Magnetic Cursor */
+    .ae-cursor-dot,
+    .ae-cursor-ring {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 9998;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      display: none;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .ae-cursor-dot,
+      .ae-cursor-ring {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+    }
+
+    .ae-cursor-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--accent-crimson);
+      transition: transform 0.2s var(--ae-expo-out), background 0.3s;
+    }
+
+    .ae-cursor-ring {
+      width: 38px;
+      height: 38px;
+      border: 1px solid rgba(166, 38, 38, 0.45);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      color: var(--bg-paper);
+      transition: width 0.35s var(--ae-expo-out), height 0.35s var(--ae-expo-out), background 0.35s, border-color 0.35s;
+    }
+
+    .ae-cursor-ring.is-active {
+      width: 72px;
+      height: 72px;
+      background: rgba(166, 38, 38, 0.88);
+      border-color: transparent;
+      backdrop-filter: blur(4px);
+    }
+
+    /* ==========================================================================
+       3. AE PRELOADER CURTAIN SEQUENCE
+       ========================================================================== */
+    .ae-preloader {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-dark);
+      color: var(--ink-light);
+      z-index: 10000;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 2.5rem;
+      clip-path: inset(0 0 0 0);
+      transition: clip-path 1.15s var(--ae-quint-in-out);
+    }
+
+    .ae-preloader.is-loaded {
+      clip-path: inset(0 0 100% 0);
+      pointer-events: none;
+    }
+
+    .preloader-top, .preloader-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-light-muted);
+    }
+
+    .preloader-center {
+      text-align: center;
+    }
+
+    .preloader-counter {
+      font-family: var(--font-serif);
+      font-size: clamp(4rem, 11vw, 8.5rem);
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      color: var(--ink-light);
+    }
+
+    .preloader-caption {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent-ember);
+      margin-top: 0.75rem;
+    }
+
+    .preloader-bar-wrap {
+      width: 100%;
+      height: 1px;
+      background: rgba(246, 244, 239, 0.15);
+      margin-top: 1.5rem;
+      overflow: hidden;
+    }
+
+    .preloader-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent-crimson);
+    }
+
+    /* ==========================================================================
+       4. NAVIGATION & SIDE CHAPTER TIMELINE RAIL
+       ========================================================================== */
+    .site-header {
+      position: fixed;
+      top: 3px;
+      left: 0;
+      width: 100%;
+      z-index: 900;
+      padding: 1.15rem clamp(1.25rem, 4vw, 3.5rem);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.4s var(--ae-expo-out), border-color 0.4s, color 0.4s, padding 0.4s;
+      border-bottom: 1px solid transparent;
+    }
+
+    .site-header.is-scrolled {
+      background: rgba(246, 244, 239, 0.85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom-color: var(--border-subtle);
+      padding-top: 0.85rem;
+      padding-bottom: 0.85rem;
+    }
+
+    .site-header.is-dark-zone.is-scrolled {
+      background: rgba(19, 18, 17, 0.86);
+      border-bottom-color: var(--border-dark);
+      color: var(--ink-light);
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .brand-emblem {
+      width: 28px;
+      height: 28px;
+      border: 1px solid currentColor;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .brand-emblem::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, var(--accent-crimson) 50%, #FFFFFF 50%);
+      opacity: 0.85;
+    }
+
+    .brand-title {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: inherit;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      position: relative;
+      padding: 0.25rem 0;
+      opacity: 0.78;
+      transition: opacity 0.25s;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      opacity: 1;
+    }
+
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 1.5px;
+      background: var(--accent-crimson);
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform 0.4s var(--ae-expo-out);
+    }
+
+    .nav-links a:hover::after,
+    .nav-links a.active::after {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+
+    .fx-toggle-btn {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid currentColor;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      transition: background 0.3s, color 0.3s, transform 0.25s var(--ae-expo-out);
+    }
+
+    .fx-toggle-btn:hover {
+      background: var(--accent-crimson);
+      border-color: var(--accent-crimson);
+      color: #fff;
+    }
+
+    .fx-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-ember);
+      box-shadow: 0 0 8px var(--accent-ember);
+      animation: pulseGlow 1.8s infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: 0.55; }
+    }
+
+    @media (max-width: 860px) {
+      .nav-links { display: none; }
+    }
+
+    /* Side Chapter Timeline Spine (AE Keyframe Track) */
+    .chapter-rail {
+      position: fixed;
+      right: 1.5rem;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 850;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 1.1rem;
+    }
+
+    @media (max-width: 1100px) {
+      .chapter-rail { display: none; }
+    }
+
+    .rail-item {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      text-decoration: none;
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      transition: color 0.3s;
+    }
+
+    .rail-label {
+      opacity: 0;
+      transform: translateX(8px);
+      transition: opacity 0.3s var(--ae-expo-out), transform 0.3s var(--ae-expo-out);
+      background: rgba(246, 244, 239, 0.9);
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      color: var(--ink-primary);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .rail-item:hover .rail-label,
+    .rail-item.active .rail-label {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .rail-diamond {
+      width: 9px;
+      height: 9px;
+      border: 1.5px solid currentColor;
+      transform: rotate(45deg);
+      transition: background 0.3s, border-color 0.3s, transform 0.35s var(--ae-back-out);
+    }
+
+    .rail-item.active .rail-diamond {
+      background: var(--accent-crimson);
+      border-color: var(--accent-crimson);
+      transform: rotate(45deg) scale(1.25);
+    }
+
+    /* ==========================================================================
+       5. MOTION GRAPHICS ANIMATION PRIMITIVES (AE KEYFRAME ENGINE)
+       ========================================================================== */
+    .ae-mask-line {
+      display: block;
+      overflow: hidden;
+      padding-bottom: 0.08em;
+    }
+
+    .ae-mask-inner {
+      display: block;
+      transform: translateY(115%) rotate(1.5deg);
+      opacity: 0;
+      transition: transform 1.05s var(--ae-expo-out), opacity 0.85s var(--ae-expo-out);
+      transition-delay: var(--delay, 0s);
+    }
+
+    .is-inview .ae-mask-inner,
+    .ae-mask-inner.is-visible {
+      transform: translateY(0) rotate(0deg);
+      opacity: 1;
+    }
+
+    .ae-reveal {
+      opacity: 0;
+      transform: translateY(36px);
+      transition: opacity 0.9s var(--ae-expo-out), transform 0.95s var(--ae-expo-out);
+      transition-delay: var(--delay, 0s);
+    }
+
+    .ae-reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .ae-scale-in {
+      opacity: 0;
+      transform: scale(0.94) translateY(24px);
+      transition: opacity 0.9s var(--ae-expo-out), transform 1s var(--ae-expo-out);
+      transition-delay: var(--delay, 0s);
+    }
+
+    .ae-scale-in.is-visible {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+
+    .ae-wipe-line {
+      width: 100%;
+      height: 1px;
+      background: var(--border-subtle);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 1.2s var(--ae-expo-out);
+    }
+
+    .ae-wipe-line.is-visible {
+      transform: scaleX(1);
+    }
+
+    /* ==========================================================================
+       6. HERO SECTION — KINETIC ARCHIVAL MONUMENT
+       ========================================================================== */
+    .container {
+      width: 100%;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0 clamp(1.25rem, 4vw, 3rem);
+      position: relative;
+      z-index: 5;
+    }
+
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-top: 7rem;
+      padding-bottom: 4.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Giant Parallax Archival Watermark */
+    .hero-watermark {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: var(--font-serif);
+      font-size: clamp(14rem, 32vw, 34rem);
+      font-weight: 700;
+      color: rgba(23, 22, 20, 0.032);
+      line-height: 0.85;
+      pointer-events: none;
+      user-select: none;
+      z-index: 1;
+      white-space: nowrap;
+    }
+
+    /* AE Vector Orbit Ring SVG */
+    .hero-orbit-svg {
+      position: absolute;
+      right: -8%;
+      top: 12%;
+      width: clamp(320px, 44vw, 620px);
+      height: clamp(320px, 44vw, 620px);
+      pointer-events: none;
+      opacity: 0.45;
+      z-index: 1;
+    }
+
+    .orbit-spin-slow {
+      transform-origin: center;
+      animation: rotateSlow 48s linear infinite;
+    }
+
+    .orbit-spin-reverse {
+      transform-origin: center;
+      animation: rotateReverse 32s linear infinite;
+    }
+
+    @keyframes rotateSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes rotateReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent-crimson);
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-eyebrow-line {
+      display: inline-block;
+      width: 36px;
+      height: 1.5px;
+      background: var(--accent-crimson);
+    }
+
+    .hero-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2.85rem, 6.8vw, 6.2rem);
+      font-weight: 600;
+      line-height: 1.03;
+      letter-spacing: -0.025em;
+      max-width: 16ch;
+      margin-bottom: 1.75rem;
+    }
+
+    .hero-title em {
+      font-style: italic;
+      font-weight: 500;
+      color: var(--accent-crimson);
+    }
+
+    .hero-lead {
+      font-size: clamp(1.02rem, 1.35vw, 1.2rem);
+      color: var(--ink-secondary);
+      max-width: 64ch;
+      margin-bottom: 2.75rem;
+      font-weight: 400;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: center;
+      margin-bottom: 4rem;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 1rem 1.75rem;
+      background: var(--ink-primary);
+      color: var(--bg-paper);
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      border-radius: 4px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s var(--ae-expo-out), box-shadow 0.3s;
+    }
+
+    .btn-primary::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--accent-crimson);
+      transform: translateY(102%);
+      transition: transform 0.45s var(--ae-expo-out);
+      z-index: 0;
+    }
+
+    .btn-primary:hover::before {
+      transform: translateY(0);
+    }
+
+    .btn-primary span, .btn-primary svg {
+      position: relative;
+      z-index: 1;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 1rem 1.75rem;
+      background: transparent;
+      color: var(--ink-primary);
+      border: 1px solid var(--border-subtle);
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      border-radius: 4px;
+      transition: border-color 0.3s, background 0.3s;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--ink-primary);
+      background: rgba(23, 22, 20, 0.04);
+    }
+
+    .hero-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    @media (max-width: 768px) {
+      .hero-meta-grid { grid-template-columns: 1fr; gap: 1.25rem; }
+    }
+
+    .meta-stat-label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .meta-stat-value {
+      font-family: var(--font-serif);
+      font-size: 1.45rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    /* ==========================================================================
+       7. SECTION 01: KONTEKS DWITUNGGAL STRATEGI
+       ========================================================================== */
+    .section {
+      padding: clamp(5rem, 10vw, 8.5rem) 0;
+      position: relative;
+    }
+
+    .section-header {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      gap: 2rem;
+      align-items: baseline;
+      margin-bottom: 3.5rem;
+    }
+
+    @media (max-width: 768px) {
+      .section-header { grid-template-columns: 1fr; gap: 0.75rem; }
+    }
+
+    .section-index {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent-crimson);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .section-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2.15rem, 4.4vw, 3.65rem);
+      font-weight: 600;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    .context-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 3.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .context-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+    }
+
+    .prose-block p {
+      margin-bottom: 1.35rem;
+      color: var(--ink-secondary);
+      font-size: 1.03rem;
+    }
+
+    .prose-block p strong {
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    .dual-pillar-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .pillar-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      padding: 1.75rem;
+      border-radius: 6px;
+      position: relative;
+      transition: transform 0.45s var(--ae-expo-out), box-shadow 0.45s var(--ae-expo-out), border-color 0.3s;
+    }
+
+    .pillar-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 40px -15px rgba(23, 22, 20, 0.09);
+      border-color: rgba(23, 22, 20, 0.25);
+    }
+
+    .pillar-tag {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.6rem;
+      border-radius: 3px;
+      display: inline-block;
+      margin-bottom: 0.85rem;
+    }
+
+    .pillar-tag.diplomacy {
+      background: var(--accent-diplomacy-bg);
+      color: var(--accent-diplomacy);
+    }
+
+    .pillar-tag.physical {
+      background: var(--accent-crimson-bg);
+      color: var(--accent-crimson);
+    }
+
+    .pillar-card h3 {
+      font-family: var(--font-serif);
+      font-size: 1.55rem;
+      margin-bottom: 0.6rem;
+      color: var(--ink-primary);
+    }
+
+    .pillar-card p {
+      font-size: 0.94rem;
+      color: var(--ink-secondary);
+      line-height: 1.65;
+    }
+
+    /* ==========================================================================
+       8. SECTION 02: JALUR DIPLOMASI — PERJANJIAN ROEM-ROYEN
+       ========================================================================== */
+    .diplomacy-section {
+      background: var(--bg-stone);
+      border-top: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .dossier-banner {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-left: 4px solid var(--accent-diplomacy);
+      padding: clamp(1.5rem, 3vw, 2.5rem);
+      border-radius: 6px;
+      margin-bottom: 3.5rem;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    @media (max-width: 768px) {
+      .dossier-banner { grid-template-columns: 1fr; }
+    }
+
+    .dossier-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      margin-top: 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+    }
+
+    .dossier-meta span strong {
+      color: var(--ink-primary);
+    }
+
+    .seal-badge {
+      width: 108px;
+      height: 108px;
+      border-radius: 50%;
+      border: 1.5px dashed var(--accent-diplomacy);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent-diplomacy);
+      transform: rotate(-8deg);
+    }
+
+    /* Detailed Sub-blocks */
+    .sub-heading {
+      font-family: var(--font-serif);
+      font-size: clamp(1.6rem, 2.8vw, 2.2rem);
+      font-weight: 600;
+      margin-bottom: 1.25rem;
+      color: var(--ink-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .sub-heading::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      background: var(--accent-diplomacy);
+      transform: rotate(45deg);
+      flex-shrink: 0;
+    }
+
+    .detail-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2rem;
+      margin-bottom: 3.5rem;
+    }
+
+    @media (max-width: 860px) {
+      .detail-grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .archival-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 2rem;
+    }
+
+    .archival-box h4 {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent-diplomacy);
+      margin-bottom: 1rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .archival-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .archival-list li {
+      position: relative;
+      padding-left: 1.35rem;
+      font-size: 0.96rem;
+      color: var(--ink-secondary);
+    }
+
+    .archival-list li::before {
+      content: "→";
+      position: absolute;
+      left: 0;
+      color: var(--accent-diplomacy);
+      font-family: var(--font-mono);
+    }
+
+    .archival-list li strong {
+      color: var(--ink-primary);
+    }
+
+    /* Interactive Agreement Tabs (Indonesia vs Belanda Statement) */
+    .statement-switcher {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 3.5rem;
+    }
+
+    .switcher-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(23, 22, 20, 0.03);
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 1.15rem 1.5rem;
+      background: transparent;
+      border: none;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      cursor: pointer;
+      position: relative;
+      transition: color 0.3s, background 0.3s;
+    }
+
+    .tab-btn.active {
+      color: var(--ink-primary);
+      background: var(--bg-card);
+      font-weight: 600;
+    }
+
+    .tab-btn.active::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 2.5px;
+      background: var(--accent-diplomacy);
+    }
+
+    .tab-panel {
+      display: none;
+      padding: clamp(1.5rem, 3vw, 2.5rem);
+      animation: panelFade 0.55s var(--ae-expo-out);
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes panelFade {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .clause-item {
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      gap: 1rem;
+      padding: 1.1rem 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .clause-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .clause-num {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent-diplomacy);
+    }
+
+    /* Chronology Stepper */
+    .chronology-track {
+      position: relative;
+      padding-left: 2.25rem;
+      border-left: 1.5px solid rgba(140, 106, 54, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      margin-bottom: 3rem;
+    }
+
+    .chrono-node {
+      position: relative;
+    }
+
+    .chrono-node::before {
+      content: "";
+      position: absolute;
+      left: -2.62rem;
+      top: 0.4rem;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--bg-paper);
+      border: 2.5px solid var(--accent-diplomacy);
+      transition: transform 0.3s var(--ae-back-out), background 0.3s;
+    }
+
+    .chrono-node:hover::before {
+      background: var(--accent-diplomacy);
+      transform: scale(1.3);
+    }
+
+    .chrono-date {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent-diplomacy);
+      margin-bottom: 0.25rem;
+    }
+
+    .chrono-title {
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+    }
+
+    /* ==========================================================================
+       9. SECTION 03: REVOLUSI FISIK — BANDUNG LAUTAN API (DARK EMBER ZONE)
+       ========================================================================== */
+    .fire-section {
+      background: var(--bg-dark);
+      color: var(--ink-light);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Subtle Ambient Ember Glow Gradient */
+    .fire-glow-orb {
+      position: absolute;
+      bottom: -15%;
+      right: -10%;
+      width: 650px;
+      height: 650px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(217, 93, 36, 0.16) 0%, rgba(166, 38, 38, 0.06) 45%, transparent 70%);
+      pointer-events: none;
+      filter: blur(40px);
+    }
+
+    .fire-section .section-index {
+      color: var(--accent-ember);
+    }
+
+    .fire-section .prose-block p {
+      color: var(--ink-light-muted);
+    }
+
+    .fire-section .prose-block p strong {
+      color: var(--ink-light);
+    }
+
+    .fire-quote-monument {
+      border-left: 3px solid var(--accent-ember);
+      padding: 1.5rem 2rem;
+      background: var(--bg-dark-elevated);
+      border-radius: 0 6px 6px 0;
+      margin: 2.5rem 0 3.5rem;
+    }
+
+    .fire-quote-monument blockquote {
+      font-family: var(--font-serif);
+      font-size: clamp(1.35rem, 2.4vw, 1.85rem);
+      font-style: italic;
+      line-height: 1.4;
+      color: var(--ink-light);
+      margin-bottom: 0.75rem;
+    }
+
+    .fire-quote-monument cite {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent-ember);
+      font-style: normal;
+    }
+
+    .fire-sub-heading {
+      font-family: var(--font-serif);
+      font-size: clamp(1.6rem, 2.8vw, 2.2rem);
+      font-weight: 600;
+      margin-bottom: 1.25rem;
+      color: var(--ink-light);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .fire-sub-heading::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      background: var(--accent-ember);
+      transform: rotate(45deg);
+      flex-shrink: 0;
+    }
+
+    .dark-card {
+      background: var(--bg-dark-elevated);
+      border: 1px solid var(--border-dark);
+      border-radius: 6px;
+      padding: 2rem;
+      transition: transform 0.4s var(--ae-expo-out), border-color 0.3s;
+    }
+
+    .dark-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(217, 93, 36, 0.5);
+    }
+
+    .dark-card h4 {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent-ember);
+      margin-bottom: 1rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid var(--border-dark);
+    }
+
+    .dark-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .dark-list li {
+      position: relative;
+      padding-left: 1.35rem;
+      font-size: 0.96rem;
+      color: var(--ink-light-muted);
+    }
+
+    .dark-list li::before {
+      content: "✦";
+      position: absolute;
+      left: 0;
+      color: var(--accent-ember);
+      font-size: 0.75rem;
+      top: 0.15rem;
+    }
+
+    .dark-list li strong {
+      color: var(--ink-light);
+    }
+
+    /* Interactive 24 March 1946 Hour-by-Hour Timeline */
+    .hour-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.25rem;
+      margin: 2rem 0 3.5rem;
+    }
+
+    @media (max-width: 960px) {
+      .hour-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 560px) {
+      .hour-grid { grid-template-columns: 1fr; }
+    }
+
+    .hour-card {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border-dark);
+      padding: 1.5rem;
+      border-radius: 6px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hour-card::top {
+      content: "";
+    }
+
+    .hour-badge {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent-ember);
+      margin-bottom: 0.6rem;
+      display: block;
+    }
+
+    .hour-card h5 {
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      color: var(--ink-light);
+      margin-bottom: 0.5rem;
+    }
+
+    .hour-card p {
+      font-size: 0.88rem;
+      color: var(--ink-light-muted);
+      line-height: 1.6;
+    }
+
+    /* Heroic Spotlight Box (Mohammad Toha & Ramdan) */
+    .hero-spotlight {
+      background: linear-gradient(135deg, rgba(166, 38, 38, 0.18), rgba(29, 27, 25, 0.95));
+      border: 1px solid rgba(217, 93, 36, 0.35);
+      border-radius: 8px;
+      padding: clamp(1.75rem, 3.5vw, 2.75rem);
+      margin-bottom: 3rem;
+    }
+
+    .hero-spotlight-tag {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent-ember);
+      margin-bottom: 0.75rem;
+      display: block;
+    }
+
+    .hero-spotlight h4 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.55rem, 2.8vw, 2.15rem);
+      color: var(--ink-light);
+      margin-bottom: 1rem;
+    }
+
+    .hero-spotlight p {
+      color: var(--ink-light-muted);
+      font-size: 0.98rem;
+      margin-bottom: 1rem;
+    }
+
+    .hero-spotlight p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* ==========================================================================
+       10. SECTION 04: MATRIKS SINTESIS & PERBANDINGAN STRATEGIS
+       ========================================================================== */
+    .matrix-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      background: var(--bg-card);
+      margin-bottom: 3rem;
+    }
+
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+      text-align: left;
+    }
+
+    .matrix-table th,
+    .matrix-table td {
+      padding: 1.2rem 1.4rem;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: top;
+      font-size: 0.94rem;
+    }
+
+    .matrix-table th {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background: rgba(23, 22, 20, 0.035);
+      color: var(--ink-primary);
+    }
+
+    .matrix-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .matrix-table td:first-child {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      width: 20%;
+    }
+
+    .col-diplomacy {
+      color: var(--accent-diplomacy) !important;
+    }
+
+    .col-physical {
+      color: var(--accent-crimson) !important;
+    }
+
+    /* ==========================================================================
+       11. FOOTER
+       ========================================================================== */
+    .site-footer {
+      border-top: 1px solid var(--border-subtle);
+      padding: 3.5rem 0;
+      background: var(--bg-paper);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .footer-note {
+      font-size: 0.9rem;
+      color: var(--ink-secondary);
+      max-width: 56ch;
+    }
+
+    .back-top-btn {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 0.85rem 1.4rem;
+      border: 1px solid var(--ink-primary);
+      background: transparent;
+      color: var(--ink-primary);
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    .back-top-btn:hover {
+      background: var(--ink-primary);
+      color: var(--bg-paper);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- AE Film Grain & Interactive Particle Canvas -->
+  <div class="ae-grain" aria-hidden="true"></div>
+  <canvas id="mograph-canvas" aria-hidden="true"></canvas>
+
+  <!-- AE Scroll Playhead -->
+  <div class="ae-playhead-bar" aria-hidden="true">
+    <div class="ae-playhead-fill" id="playhead-fill"></div>
+  </div>
+
+  <!-- Custom Magnetic Cursor -->
+  <div class="ae-cursor-dot" id="cursor-dot" aria-hidden="true"></div>
+  <div class="ae-cursor-ring" id="cursor-ring" aria-hidden="true"></div>
+
+  <!-- AE Curtain Preloader -->
+  <div class="ae-preloader" id="preloader">
+    <div class="preloader-top">
+      <span>ARSIP SEJARAH INDONESIA</span>
+      <span>1945 — 1949</span>
+    </div>
+    <div class="preloader-center">
+      <div class="preloader-counter" id="preloader-counter">000%</div>
+      <div class="preloader-caption">MEMUAT DOKUMEN DIPLOMASI &amp; REVOLUSI FISIK</div>
+      <div class="preloader-bar-wrap">
+        <div class="preloader-bar" id="preloader-bar"></div>
+      </div>
+    </div>
+    <div class="preloader-bottom">
+      <span>ROEM-ROYEN</span>
+      <span>BANDUNG LAUTAN API</span>
+    </div>
+  </div>
+
+  <!-- Top Navigation -->
+  <header class="site-header" id="site-header">
+    <a href="#beranda" class="brand-mark" data-cursor="AWAL">
+      <span class="brand-emblem" aria-hidden="true"></span>
+      <span class="brand-title">Bara &amp; Tinta Merdeka</span>
+    </a>
+
+    <nav aria-label="Navigasi Utama">
+      <ul class="nav-links">
+        <li><a href="#konteks" data-nav="konteks">01. Dwitunggal Strategi</a></li>
+        <li><a href="#roem-royen" data-nav="roem-royen">02. Roem-Royen</a></li>
+        <li><a href="#bandung-lautan-api" data-nav="bandung-lautan-api">03. Bandung Lautan Api</a></li>
+        <li><a href="#sintesis" data-nav="sintesis">04. Matriks Analisis</a></li>
+      </ul>
+    </nav>
+
+    <button class="fx-toggle-btn" id="fx-toggle" type="button" title="Atur intensitas partikel visual">
+      <span class="fx-dot"></span>
+      <span id="fx-label">MOGRAPH: AKTIF</span>
+    </button>
+  </header>
+
+  <!-- Side Chapter Timeline Rail -->
+  <aside class="chapter-rail" aria-label="Penunjuk Bab">
+    <a href="#beranda" class="rail-item active" data-rail="beranda">
+      <span class="rail-label">Prolog</span>
+      <span class="rail-diamond"></span>
+    </a>
+    <a href="#konteks" class="rail-item" data-rail="konteks">
+      <span class="rail-label">01 · Konteks</span>
+      <span class="rail-diamond"></span>
+    </a>
+    <a href="#roem-royen" class="rail-item" data-rail="roem-royen">
+      <span class="rail-label">02 · Roem-Royen</span>
+      <span class="rail-diamond"></span>
+    </a>
+    <a href="#bandung-lautan-api" class="rail-item" data-rail="bandung-lautan-api">
+      <span class="rail-label">03 · Bandung Lautan Api</span>
+      <span class="rail-diamond"></span>
+    </a>
+    <a href="#sintesis" class="rail-item" data-rail="sintesis">
+      <span class="rail-label">04 · Sintesis</span>
+      <span class="rail-diamond"></span>
+    </a>
+  </aside>
+
+  <main>
+    <!-- ======================================================================
+         HERO SECTION
+         ====================================================================== -->
+    <section class="hero" id="beranda">
+      <div class="hero-watermark" id="hero-watermark" aria-hidden="true">1945</div>
+
+      <!-- AE Vector Orbit Graphic -->
+      <svg class="hero-orbit-svg" viewBox="0 0 500 500" fill="none" aria-hidden="true">
+        <circle cx="250" cy="250" r="220" stroke="#8C6A36" stroke-width="0.8" stroke-dasharray="4 8" class="orbit-spin-slow" />
+        <circle cx="250" cy="250" r="170" stroke="#A62626" stroke-width="1" stroke-dasharray="90 25 12 25" class="orbit-spin-reverse" />
+        <circle cx="250" cy="250" r="115" stroke="#171614" stroke-width="0.6" stroke-opacity="0.3" />
+        <line x1="250" y1="15" x2="250" y2="485" stroke="#171614" stroke-width="0.5" stroke-opacity="0.2" />
+        <line x1="15" y1="250" x2="485" y2="250" stroke="#171614" stroke-width="0.5" stroke-opacity="0.2" />
+      </svg>
+
+      <div class="container">
+        <div class="hero-eyebrow ae-reveal" style="--delay: 0.15s">
+          <span class="hero-eyebrow-line"></span>
+          <span>REVOLUSI NASIONAL INDONESIA · 1945–1949</span>
+        </div>
+
+        <h1 class="hero-title" id="hero-title">
+          <span class="ae-mask-line"><span class="ae-mask-inner" style="--delay: 0.22s">Menjaga</span></span>
+          <span class="ae-mask-line"><span class="ae-mask-inner" style="--delay: 0.34s"><em>Bara &amp; Tinta</em></span></span>
+          <span class="ae-mask-line"><span class="ae-mask-inner" style="--delay: 0.46s">Kemerdekaan</span></span>
+        </h1>
+
+        <p class="hero-lead ae-reveal" style="--delay: 0.58s">
+          Proklamasi 17 Agustus 1945 bukanlah garis akhir, melainkan gerbang menuju empat tahun pertaruhan hidup dan mati. Bangsa Indonesia mempertahankan kedaulatan melalui dua jalur yang saling mengunci: kecerdasan <strong>Perjanjian Roem-Royen</strong> di meja diplomasi dan pengorbanan heroik <strong>Bandung Lautan Api</strong> di medan revolusi fisik.
+        </p>
+
+        <div class="hero-actions ae-reveal" style="--delay: 0.68s">
+          <a href="#roem-royen" class="btn-primary" data-cursor="BACA">
+            <span>Eksplor Jalur Diplomasi</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </a>
+          <a href="#bandung-lautan-api" class="btn-secondary" data-cursor="API">
+            <span>Eksplor Revolusi Fisik</span>
+          </a>
+        </div>
+
+        <div class="hero-meta-grid ae-reveal" style="--delay: 0.78s">
+          <div>
+            <div class="meta-stat-label">Jalur Diplomasi Pilihan</div>
+            <div class="meta-stat-value">Perjanjian Roem-Royen (7 Mei 1949)</div>
+          </div>
+          <div>
+            <div class="meta-stat-label">Revolusi Fisik Pilihan</div>
+            <div class="meta-stat-value">Bandung Lautan Api (24 Maret 1946)</div>
+          </div>
+          <div>
+            <div class="meta-stat-label">Tujuan Akhir Perjuangan</div>
+            <div class="meta-stat-value">Kedaulatan Penuh Republik Indonesia</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 01: KONTEKS DWITUNGGAL STRATEGI PERJUANGAN
+         ====================================================================== -->
+    <section class="section" id="konteks">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-index ae-reveal">01 / KONTEKS</div>
+          <h2 class="section-title">
+            <span class="ae-mask-line"><span class="ae-mask-inner">Mengapa Kemerdekaan Harus</span></span>
+            <span class="ae-mask-line"><span class="ae-mask-inner" style="--delay: 0.1s">Dipertahankan dengan Dua Cara?</span></span>
+          </h2>
+        </div>
+
+        <div class="context-grid">
+          <div class="prose-block ae-reveal">
+            <p>
+              Ketika Soekarno dan Mohammad Hatta membacakan teks Proklamasi pada <strong>17 Agustus 1945</strong>, Indonesia secara <em>de facto</em> telah menyatakan diri sebagai negara merdeka. Namun, Belanda menolak mengakui kedaulatan tersebut dan menganggap Republik Indonesia hanyalah entitas bentukan Jepang yang ilegal.
+            </p>
+            <p>
+              Memasuki akhir September 1945, pasukan Sekutu yang tergabung dalam <strong>AFNEI</strong> (<em>Allied Forces Netherlands East Indies</em>) mendarat di Indonesia dengan tugas resmi melucuti tentara Jepang dan membebaskan tawanan perang. Masalah krusial muncul karena pasukan Sekutu diboncengi oleh <strong>NICA</strong> (<em>Netherlands Indies Civil Administration</em>) yang berambisi mengembalikan kekuasaan kolonial Hindia Belanda.
+            </p>
+            <p>
+              Menghadapi blokade ekonomi, agresi militer bersenjata lengkap, serta politik pecah belah pembentukan negara-negara boneka (BFO), para pemimpin bangsa menyadari bahwa satu strategi saja tidak akan cukup. <strong>Perjuangan bersenjata</strong> dibutuhkan untuk membuktikan kepada dunia bahwa Republik Indonesia benar-benar ada dan didukung penuh oleh rakyatnya, sementara <strong>perjuangan diplomasi</strong> mutlak diperlukan untuk mengunci pengakuan hukum internasional dari Perserikatan Bangsa-Bangsa (PBB) dan negara-negara dunia.
+            </p>
+          </div>
+
+          <div class="dual-pillar-cards">
+            <div class="pillar-card tilt-card ae-scale-in" style="--delay: 0.1s" data-cursor="TINTA">
+              <span class="pillar-tag diplomacy">Pilar Pertama · Diplomasi</span>
+              <h3>Kekuatan Pena &amp; Hukum Internasional</h3>
+              <p>
+                Memanfaatkan forum PBB, tekanan opini publik global, dan perundingan bilateral untuk memaksa Belanda mengakui kedaulatan RI secara sah tanpa harus mengorbankan seluruh infrastruktur dan generasi muda bangsa.
+              </p>
+            </div>
+
+            <div class="pillar-card tilt-card ae-scale-in" style="--delay: 0.22s" data-cursor="BARA">
+              <span class="pillar-tag physical">Pilar Kedua · Revolusi Fisik</span>
+              <h3>Keberanian Senjata &amp; Pengorbanan Rakyat</h3>
+              <p>
+                Perlawanan gerilya, pertempuran kota, dan strategi bumi hangus oleh Tentara Republik Indonesia (TRI/TNI) bersama laskar rakyat guna menggagalkan dominasi militer Belanda di lapangan.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 02: JALUR DIPLOMASI — PERJANJIAN ROEM-ROYEN
+         ====================================================================== -->
+    <section class="section diplomacy-section" id="roem-royen">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-index ae-reveal" style="color: var(--accent-diplomacy);">02 / DIPLOMASI</div>
+          <h2 class="section-title">
+            <span class="ae-mask-line"><span class="ae-mask-inner">Perjanjian Roem-Royen:</span></span>
+            <span class="ae-mask-line"><span class="ae-mask-inner" style="--delay: 0.1s">Titik Balik Kembalinya Ibu Kota</span></span>
+          </h2>
+        </div>
+
+        <!-- Archival Dossier Banner -->
+        <div class="dossier-banner ae-scale-in">
+          <div>
+            <span class="pillar-tag diplomacy">DOKUMEN PERUNDINGAN · HOTEL DES INDES, JAKARTA</span>
+            <h3 style="font-family: var(--font-serif); font-size: 1.75rem; margin-bottom: 0.5rem;">
+              Pernyataan Bersama Delegasi Republik Indonesia &amp; Kerajaan Belanda
+            </h3>
+            <p style="color: var(--ink-secondary); font-size: 0.96rem;">
+              Perundingan bersejarah yang memecah kebuntuan pasca-Agresi Militer Belanda II, memulangkan Soekarno-Hatta dari pengasingan di Bangka, mengembalikan Yogyakarta sebagai pusat pemerintahan RI, serta membuka pintu langsung menuju Konferensi Meja Bundar (KMB).
+            </p>
+            <div class="dossier-meta">
+              <span>MULAI SIDANG: <strong>14 APRIL 1949</strong></span>
+              <span>PENANDATANGANAN: <strong>7 MEI 1949</strong></span>
+              <span>MEDIATOR: <strong>UNCI (PBB)</strong></span>
+            </div>
+          </div>
+          <div class="seal-badge" aria-hidden="true">
+            <span>SEGEL ARSIP</span>
+            <strong style="font-size: 0.9rem; margin: 2px 0;">07.05.49</strong>
+            <span>JAKARTA</span>
+          </div>
+        </div>
+
+        <!-- A. Latar Belakang Mendalam -->
+        <h3 class="sub-heading ae-reveal">A. Latar Belakang: Krisis Agresi Militer Belanda II</h3>
+        <div class="prose-block ae-reveal" style="margin-bottom: 3rem;">
+          <p>
+            Perjanjian Roem-Royen lahir dari situasi paling genting dalam sejarah Republik Indonesia. Pada <strong>19 Desember 1948</strong>, Belanda melancarkan <strong>Agresi Militer Belanda II</strong> (Operasi Gagak) dengan menyerang ibu kota sementara Republik Indonesia di Yogyakarta secara mendadak. Belanda mengklaim bahwa Republik Indonesia telah tamat.
+          </p>
+          <p>
+            Dalam serangan tersebut, Presiden <strong>Soekarno</strong>, Wakil Presiden <strong>Mohammad Hatta</strong>, Sutan Sjahrir, Agus Salim, dan sejumlah menteri ditangkap lalu diasingkan ke Pulau Bangka dan Prapat. Namun, sebelum ditangkap, Soekarno-Hatta sempat mengirimkan mandat kawat kepada Menteri Kemakmuran <strong>Sjafruddin Prawiranegara</strong> di Bukittinggi untuk membentuk <strong>Pemerintahan Darurat Republik Indonesia (PDRI)</strong>, sehingga pemerintahan RI tetap eksis secara sah.
+          </p>
+          <p>
+            Di lapangan, pasukan TNI yang dipimpin <strong>Jenderal Soedirman</strong> melancarkan perang gerilya semesta dan membuktikan eksistensi RI melalui <strong>Serangan Umum 1 Maret 1949</strong> di Yogyakarta. Secara bersamaan, agresi Belanda memicu kecaman keras dunia internasional, termasuk Konferensi Asia di New Delhi dan keluarnya <strong>Resolusi Dewan Keamanan PBB pada 28 Januari 1949</strong> yang mendesak penghentian tembak-menembak, pembebasan pemimpin RI, serta pembentukan komisi penengah bernama <strong>UNCI</strong> (<em>United Nations Commission for Indonesia</em>).
+          </p>
+        </div>
+
+        <!-- B. Delegasi & Tokoh Kunci -->
+        <h3 class="sub-heading ae-reveal">B. Aktor &amp; Delegasi di Meja Perundingan</h3>
+        <div class="detail-grid-2">
+          <div class="archival-box tilt-card ae-scale-in" data-cursor="RI">
+            <h4>Delegasi Republik Indonesia</h4>
+            <ul class="archival-list">
+              <li><strong>Mr. Mohammad Roem (Ketua Delegasi):</strong> Diplomat ulung yang memimpin perundingan dengan ketegasan prinsip bahwa pemulihan pemerintahan RI di Yogyakarta adalah syarat mutlak sebelum gencatan senjata.</li>
+              <li><strong>Drs. Mohammad Hatta:</strong> Wakil Presiden RI yang didatangkan langsung dari pengasingan di Pulau Bangka pada 24 April 1949 untuk memberikan jaminan politik tertinggi dan mencairkan kebuntuan sidang.</li>
+              <li><strong>Anggota Delegasi &amp; Penasihat:</strong> Mr. Ali Sastroamidjojo, Dr. Johannes Leimena, Ir. Juanda Kartawidjaja, Prof. Dr. Mr. Supomo, dan Mr. Johannes Latuharhary.</li>
+              <li><strong>Sri Sultan Hamengkubuwono IX:</strong> Pemegang mandat pengambilalihan kekuasaan Yogyakarta dari tangan militer Belanda menuju pemerintahan sipil RI.</li>
+            </ul>
+          </div>
+
+          <div class="archival-box tilt-card ae-scale-in" style="--delay: 0.12s" data-cursor="UNCI">
+            <h4>Delegasi Belanda &amp; Mediator PBB</h4>
+            <ul class="archival-list">
+              <li><strong>Dr. Jan Herman van Royen (Ketua Delegasi Belanda):</strong> Diplomat senior Kerajaan Belanda yang menyadari bahwa tekanan diplomatik Amerika Serikat (ancaman penghentian dana <em>Marshall Plan</em>) memaksa Belanda berkompromi.</li>
+              <li><strong>Anggota Delegasi Belanda:</strong> Blom, Jacob, Dr. van Hoogstraten, dan Dr. Gieben.</li>
+              <li><strong>Merle Cochran (Amerika Serikat — UNCI):</strong> Mediator kunci dari PBB yang menjembatani draf pernyataan bersama agar dapat diterima oleh kedua belah pihak tanpa kehilangan muka.</li>
+              <li><strong>Anggota UNCI Lainnya:</strong> Thomas Critchley (Australia) dan Raymond Herremans (Belgia) yang mengawasi pelaksanaan perjanjian di lapangan.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- C. Kronologi Jalannya Perundingan -->
+        <h3 class="sub-heading ae-reveal">C. Kronologi Jalannya Perundingan (April – Mei 1949)</h3>
+        <div class="chronology-track ae-reveal">
+          <div class="chrono-node">
+            <div class="chrono-date">14 April 1949</div>
+            <h4 class="chrono-title">Pembukaan Sidang di Hotel Des Indes, Jakarta</h4>
+            <p style="color: var(--ink-secondary); font-size: 0.95rem;">
+              Perundingan dimulai di bawah pengawasan UNCI. Pada pekan-pekan awal, perundingan mengalami jalan buntu (<em>deadlock</em>) karena Belanda bersikeras agar RI menghentikan perang gerilya terlebih dahulu, sementara Mohammad Roem menegaskan pengembalian pemerintah RI ke Yogyakarta harus didahulukan.
+            </p>
+          </div>
+          <div class="chrono-node">
+            <div class="chrono-date">24 April 1949</div>
+            <h4 class="chrono-title">Kehadiran Drs. Mohammad Hatta dari Pengasingan</h4>
+            <p style="color: var(--ink-secondary); font-size: 0.95rem;">
+              Atas prakarsa UNCI, Wakil Presiden Mohammad Hatta diterbangkan dari Pulau Bangka ke Jakarta. Hatta meyakinkan Belanda bahwa apabila pemerintah RI dipulihkan di Yogyakarta, maka ia dan Soekarno secara pribadi menjamin perintah penghentian gerilya akan dipatuhi oleh TNI dan rakyat.
+            </p>
+          </div>
+          <div class="chrono-node">
+            <div class="chrono-date">7 Mei 1949</div>
+            <h4 class="chrono-title">Penandatanganan Pernyataan Roem-Royen</h4>
+            <p style="color: var(--ink-secondary); font-size: 0.95rem;">
+              Setelah tercapai titik temu, kedua ketua delegasi membacakan dan menandatangani pernyataan komitmen masing-masing secara resmi di hadapan Komisi PBB untuk Indonesia (UNCI).
+            </p>
+          </div>
+        </div>
+
+        <!-- D. Isi Pokok Perjanjian (Interactive Switcher) -->
+        <h3 class="sub-heading ae-reveal">D. Isi Lengkap Pernyataan Roem-Royen</h3>
+        <p class="ae-reveal" style="color: var(--ink-secondary); margin-bottom: 1.5rem;">
+          Pilih tab di bawah ini untuk membaca butir-butir kesepakatan resmi yang diucapkan dan ditandatangani oleh masing-masing pihak pada 7 Mei 1949:
+        </p>
+
+        <div class="statement-switcher ae-scale-in">
+          <div class="switcher-tabs" role="tablist">
+            <button class="tab-btn active" role="tab" aria-selected="true" data-tab="indo-statement">
+              1. Pernyataan Delegasi Indonesia (Moh. Roem)
+            </button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-tab="dutch-statement">
+              2. Pernyataan Delegasi Belanda (Dr. van Royen)
+            </button>
+          </div>
+
+          <div class="tab-panel active" id="indo-statement" role="tabpanel">
+            <div class="clause-item">
+              <div class="clause-num">01</div>
+              <div>
+                <strong>Penghentian Perang Gerilya:</strong> Presiden Soekarno dan Wakil Presiden Mohammad Hatta bersedia mengeluarkan perintah kepada pengikut Republik yang bersenjata untuk menghentikan perang gerilya segera setelah mereka kembali ke Yogyakarta.
+              </div>
+            </div>
+            <div class="clause-item">
+              <div class="clause-num">02</div>
+              <div>
+                <strong>Pemulihan Perdamaian &amp; Ketertiban:</strong> Pemerintah Republik Indonesia bersedia bekerja sama dalam memulihkan perdamaian serta menjaga ketertiban dan keamanan umum bersama pihak Belanda.
+              </div>
+            </div>
+            <div class="clause-item">
+              <div class="clause-num">03</div>
+              <div>
+                <strong>Partisipasi dalam Konferensi Meja Bundar (KMB):</strong> Republik Indonesia menyetujui untuk turut serta dalam Konferensi Meja Bundar di Den Haag dengan maksud mempercepat penyerahan kedaulatan yang sungguh-sungguh dan lengkap kepada Negara Indonesia Serikat (RIS) dengan tidak bersyarat.
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-panel" id="dutch-statement" role="tabpanel">
+            <div class="clause-item">
+              <div class="clause-num">01</div>
+              <div>
+                <strong>Pemulihan Pemerintah RI ke Yogyakarta:</strong> Pemerintah Belanda menyetujui kembalinya Pemerintah Republik Indonesia ke Yogyakarta serta menjamin kebebasan penuh bagi pejabat RI untuk menjalankan tugas kenegaraannya di Karesidenan Yogyakarta.
+              </div>
+            </div>
+            <div class="clause-item">
+              <div class="clause-num">02</div>
+              <div>
+                <strong>Penghentian Operasi Militer &amp; Pembebasan Tahanan:</strong> Belanda menghentikan semua operasi militer dan segera membebaskan tanpa syarat seluruh tahanan politik yang ditangkap sejak 17 Desember 1948.
+              </div>
+            </div>
+            <div class="clause-item">
+              <div class="clause-num">03</div>
+              <div>
+                <strong>Penghentian Pembentukan Negara Boneka:</strong> Pemerintah Belanda tidak akan mendirikan atau mengakui negara-negara baru di atas daerah yang dikuasai Republik Indonesia sebelum 19 Desember 1948, dan tidak akan meluaskan negara atau daerah dengan merugikan Republik.
+              </div>
+            </div>
+            <div class="clause-item">
+              <div class="clause-num">04</div>
+              <div>
+                <strong>Kedudukan RI dalam RIS &amp; Penyelenggaraan KMB:</strong> Belanda menyetujui adanya Republik Indonesia sebagai bagian dari Negara Indonesia Serikat (dengan sepertiga kursi perwakilan) dan berusaha sekeras-kerasnya agar Konferensi Meja Bundar segera diadakan sesudah Pemerintah RI kembali ke Yogyakarta.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- E. Dampak & Arti Penting -->
+        <h3 class="sub-heading ae-reveal">E. Dampak &amp; Arti Penting bagi Kemerdekaan Indonesia</h3>
+        <div class="prose-block ae-reveal">
+          <p>
+            Meskipun sempat menuai perdebatan dari kalangan pejuang garis keras dan PDRI karena wilayah RI sementara menyempit ke Karesidenan Yogyakarta, <strong>Perjanjian Roem-Royen terbukti menjadi kemenangan diplomatik yang menentukan</strong>:
+          </p>
+          <ul class="archival-list" style="margin-top: 1rem;">
+            <li><strong>Peristiwa Jogja Kembali (29 Juni – 6 Juli 1949):</strong> Pasukan Belanda ditarik mundur dari Yogyakarta pada 29 Juni 1949 di bawah pengawasan Sri Sultan Hamengkubuwono IX, disusul kepulangan Soekarno dan Mohammad Hatta dari Bangka ke Yogyakarta pada <strong>6 Juli 1949</strong>.</li>
+            <li><strong>Pengembalian Mandat PDRI (13 Juli 1949):</strong> Sjafruddin Prawiranegara secara resmi mengembalikan mandat pemerintahan darurat kepada Presiden Soekarno di Yogyakarta, membuktikan kesinambungan konstitusional Republik Indonesia tidak pernah terputus.</li>
+            <li><strong>Terlaksananya Konferensi Inter-Indonesia &amp; KMB:</strong> Pulihnya pusat pemerintahan memungkinkan RI menyatukan visi dengan negara-negara BFO sebelum melangkah ke <strong>Konferensi Meja Bundar (23 Agustus – 2 November 1949)</strong> yang berujung pada <strong>Pengakuan Kedaulatan Indonesia pada 27 Desember 1949</strong>.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 03: REVOLUSI FISIK — BANDUNG LAUTAN API
+         ====================================================================== -->
+    <section class="section fire-section" id="bandung-lautan-api">
+      <div class="fire-glow-orb" aria-hidden="true"></div>
+
+      <div class="container">
+        <div class="section-header">
+          <div class="section-index ae-reveal">03 / REVOLUSI FISIK</div>
+          <h2 class="section-title" style="color: var(--ink-light);">
+            <span class="ae-mask-line"><span class="ae-mask-inner">Bandung Lautan Api:</span></span>
+            <span class="ae-mask-line"><span class="ae-mask-inner" style="--delay: 0.1s">Membumihanguskan Kota Demi Harga Diri</span></span>
+          </h2>
+        </div>
+
+        <div class="fire-quote-monument ae-scale-in">
+          <blockquote>
+            &ldquo;Kami tidak rela Kota Bandung dimanfaatkan oleh musuh sebagai markas militer untuk menyerang saudara-saudara kami. Lebih baik kami bakar rumah kami sendiri daripada dijajah kembali.&rdquo;
+          </blockquote>
+          <cite>— Semangat Perjuangan Rakyat &amp; Tentara Republik Indonesia · 24 Maret 1946</cite>
+        </div>
+
+        <!-- A. Latar Belakang & Ultimatum Sekutu -->
+        <h3 class="fire-sub-heading ae-reveal">A. Latar Belakang: Kedatangan Sekutu &amp; Garis Pembagi Kota</h3>
+        <div class="prose-block ae-reveal" style="margin-bottom: 3rem;">
+          <p>
+            Pasukan Sekutu dari <strong>Brigade MacDonald</strong> (bagian dari Divisi India ke-23 Inggris) tiba di Bandung pada <strong>12 Oktober 1945</strong>. Sejak awal kedatangannya, hubungan antara pasukan Sekutu dan Pemerintah Republik Indonesia di Bandung sudah memanas. Sekutu menuntut agar seluruh senjata api yang berhasil dilucuti rakyat dan Tentara Keamanan Rakyat (TKR) dari tentara Jepang diserahkan kepada Sekutu.
+          </p>
+          <p>
+            Situasi semakin keruh akibat ulah serdadu <strong>NICA</strong> yang baru dibebaskan dari kamp tawanan perang. Mereka melakukan teror, provokasi, dan tindakan kekerasan terhadap warga sipil Bandung. Puncaknya, pada <strong>21 November 1945</strong>, Komandan Brigade MacDonald mengeluarkan <strong>Ultimatum Pertama</strong> yang membagi Kota Bandung menjadi dua wilayah berdasarkan batas rel kereta api: <strong>Bandung Utara</strong> dikuasai sepenuhnya oleh Sekutu, sedangkan <strong>Bandung Selatan</strong> dikuasai pihak Republik Indonesia.
+          </p>
+          <p>
+            Ketegangan tidak kunjung mereda. Pada <strong>23 Maret 1946</strong>, Kolonel MacDonald kembali mengeluarkan <strong>Ultimatum Kedua</strong> yang jauh lebih keras: memerintahkan agar Tentara Republik Indonesia (TRI) dan seluruh badan perjuangan mengosongkan seluruh wilayah <strong>Bandung Selatan</strong> sejauh 11 kilometer dari pusat kota paling lambat pukul <strong>24.00 tanggal 24 Maret 1946</strong>.
+          </p>
+        </div>
+
+        <!-- B. Dilema Strategis & Keputusan Bumi Hangus -->
+        <h3 class="fire-sub-heading ae-reveal">B. Dilema Dua Instruksi &amp; Keputusan Politik Bumi Hangus</h3>
+        <div class="detail-grid-2" style="margin-bottom: 3.5rem;">
+          <div class="dark-card tilt-card ae-scale-in" data-cursor="STRATEGI">
+            <h4>Pertentangan Instruksi Jakarta vs Yogyakarta</h4>
+            <ul class="dark-list">
+              <li><strong>Instruksi Pemerintah Pusat (Jakarta):</strong> Perdana Menteri <strong>Sutan Sjahrir</strong> menginstruksikan agar TRI mematuhi ultimatum Sekutu dan mengosongkan Bandung demi menghindari kehancuran besar serta menjaga kelancaran jalur perundingan diplomasi tingkat pusat.</li>
+              <li><strong>Instruksi Markas Tertinggi TRI (Yogyakarta):</strong> Panglima Besar <strong>Jenderal Soedirman</strong> mengirimkan kawat perintah tegas agar TRI mempertahankan setiap jengkal tanah Bandung sampai titik darah penghabisan dan tidak tunduk pada ultimatum Sekutu.</li>
+            </ul>
+          </div>
+
+          <div class="dark-card tilt-card ae-scale-in" style="--delay: 0.12s" data-cursor="MP3">
+            <h4>Keputusan Musyawarah MP3 &amp; A.H. Nasution</h4>
+            <ul class="dark-list">
+              <li><strong>Musyawarah Darurat:</strong> Pada 24 Maret 1946 pagi, <strong>Kolonel Abdul Haris Nasution</strong> (Komandan Divisi III Siliwangi) mengadakan musyawarah bersama <strong>Majelis Persatuan Perjuangan Priangan (MP3)</strong> yang dipimpin Rukana dan para komandan laskar rakyat.</li>
+              <li><strong>Jalan Tengah Monumental:</strong> Diputuskan bahwa TRI dan rakyat akan mundur ke pegunungan Bandung Selatan sesuai perintah pemerintah pusat, tetapi sebelum pergi seluruh bangunan vital, gedung pemerintah, pabrik, dan gudang logistik harus <strong>dibumihanguskan</strong> agar tidak bisa dipakai Sekutu dan NICA sebagai pangkalan militer.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- C. Kronologi Detik-Detik Bandung Lautan Api (24 Maret 1946) -->
+        <h3 class="fire-sub-heading ae-reveal">C. Kronologi Detik-Detik Bandung Lautan Api (24 Maret 1946)</h3>
+        <div class="hour-grid">
+          <div class="hour-card ae-reveal" style="--delay: 0.05s">
+            <span class="hour-badge">PAGI – SORE · 24 MARET</span>
+            <h5>Eksodus Ratusan Ribu Warga</h5>
+            <p>
+              Lebih dari 200.000 penduduk Bandung mengungsi berbondong-bondong meninggalkan rumah mereka menuju daerah pegunungan di selatan seperti Banjaran, Soreang, Ciparay, dan Garut.
+            </p>
+          </div>
+
+          <div class="hour-card ae-reveal" style="--delay: 0.14s">
+            <span class="hour-badge">PUKUL 21.00 WIB</span>
+            <h5>Ledakan Awal di Alun-Alun</h5>
+            <p>
+              Pembakaran dimulai lebih cepat dari jadwal semula (pukul 24.00). Diawali dengan peledakan gedung <em>Indische Restaurant</em> (kini BRI Tower) di sudut Alun-alun Bandung sebagai tanda dimulainya aksi serentak.
+            </p>
+          </div>
+
+          <div class="hour-card ae-reveal" style="--delay: 0.23s">
+            <span class="hour-badge">PUKUL 21.30 – 24.00 WIB</span>
+            <h5>Lautan Api Sepanjang 12 Km</h5>
+            <p>
+              Kobaran api menjalar dari Cicadas di timur hingga Cimindi di barat. Asap hitam pekat dan lidah api merah menyala membumbung tinggi, mengubah Bandung Selatan menjadi lautan api.
+            </p>
+          </div>
+
+          <div class="hour-card ae-reveal" style="--delay: 0.32s">
+            <span class="hour-badge">PASCA-PERISTIWA</span>
+            <h5>Lahirnya &ldquo;Halo, Halo Bandung&rdquo;</h5>
+            <p>
+              Komponis <strong>Ismail Marzuki</strong> yang menyaksikan langsung pengungsian warga mengabadikan janji perjuangan mereka dalam lagu abadi <em>&ldquo;Halo, Halo Bandung&rdquo;</em> (&ldquo;Sekarang telah menjadi lautan api, mari bung rebut kembali&rdquo;).
+            </p>
+          </div>
+        </div>
+
+        <!-- D. Aksi Heroik Mohammad Toha & Ramdan -->
+        <div class="hero-spotlight ae-scale-in">
+          <span class="hero-spotlight-tag">EPISODE HEROIK · GUDANG MESIU DAYEUHKOLOT</span>
+          <h4>Pengorbanan Mohammad Toha &amp; Mohammad Ramdan</h4>
+          <p>
+            Di tengah malam mencekam tanggal 24 Maret 1946, terdapat satu target militer paling vital dan berbahaya: <strong>gudang amunisi dan mesiu raksasa milik Sekutu di Dayeuhkolot</strong> (sekitar 10 km selatan pusat kota) yang berisi 18.000 ton bahan peledak dan persenjataan berat. Jika gudang ini tetap utuh, Sekutu dan Belanda akan memiliki kekuatan tempur luar biasa untuk menggempur pertahanan RI di Jawa Barat.
+          </p>
+          <p>
+            Dua pemuda anggota <strong>Barisan Rakyat Indonesia (BRI)</strong>, yakni <strong>Mohammad Toha</strong> (21 tahun) dan <strong>Mohammad Ramdan</strong> (19 tahun), mengajukan diri untuk menjalankan misi penyusupan. Setelah berhasil menembus penjagaan ketat pasukan Gurkha Inggris, keduanya terluka akibat baku tembak. Ramdan gugur di luar gudang, sementara Mohammad Toha yang terluka parah merangkak masuk ke ruang penyimpanan mesiu utama, menyalakan sumbu dinamit, dan meledakkan gudang tersebut dari dalam. Ledakan dahsyat itu menggetarkan seluruh Bandung Selatan dan merenggut nyawa Mohammad Toha sebagai kusuma bangsa.
+          </p>
+        </div>
+
+        <!-- E. Makna & Dampak Strategis -->
+        <h3 class="fire-sub-heading ae-reveal">D. Makna &amp; Dampak Strategis Bandung Lautan Api</h3>
+        <div class="prose-block ae-reveal">
+          <p>
+            Peristiwa Bandung Lautan Api memberikan dampak militer dan moral yang sangat besar bagi kelangsungan Revolusi Nasional Indonesia:
+          </p>
+          <ul class="dark-list" style="margin-top: 1rem;">
+            <li><strong>Melumpuhkan Basis Logistik Musuh:</strong> Sekutu dan Belanda hanya menduduki puing-puing kota yang hangus tanpa fasilitas listrik, air bersih, komunikasi, maupun gudang logistik yang memadai.</li>
+            <li><strong>Memperkuat Pertahanan Gerilya Jawa Barat:</strong> Pasukan Divisi III Siliwangi dan laskar rakyat berhasil menyelamatkan persenjataan mereka serta membangun garis pertahanan gerilya yang tangguh di wilayah pegunungan Priangan.</li>
+            <li><strong>Simbol Persatuan Total Rakyat dan Tentara:</strong> Kerelaan ratusan ribu warga Bandung membakar rumah dan harta benda mereka sendiri menunjukkan kepada dunia bahwa kemerdekaan Indonesia memiliki legitimasi rakyat yang tak tergoyahkan.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 04: MATRIKS PERBANDINGAN & SINTESIS SEJARAH
+         ====================================================================== -->
+    <section class="section" id="sintesis">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-index ae-reveal">04 / SINTESIS</div>
+          <h2 class="section-title">
+            <span class="ae-mask-line"><span class="ae-mask-inner">Perbandingan Strategis:</span></span>
+            <span class="ae-mask-line"><span class="ae-mask-inner" style="--delay: 0.1s">Meja Perundingan vs Medan Juang</span></span>
+          </h2>
+        </div>
+
+        <div class="matrix-table-wrap ae-scale-in">
+          <table class="matrix-table">
+            <thead>
+              <tr>
+                <th>Aspek Analisis</th>
+                <th class="col-diplomacy">Jalur Diplomasi: Perjanjian Roem-Royen</th>
+                <th class="col-physical">Revolusi Fisik: Bandung Lautan Api</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Waktu Peristiwa</td>
+                <td>14 April – 7 Mei 1949 (Pasca-Agresi Militer Belanda II).</td>
+                <td>23 – 24 Maret 1946 (Awal kedatangan Sekutu &amp; NICA).</td>
+              </tr>
+              <tr>
+                <td>Lokasi Utama</td>
+                <td>Hotel Des Indes, Jakarta (berdampak langsung ke Yogyakarta).</td>
+                <td>Kota Bandung bagian Selatan hingga Dayeuhkolot, Jawa Barat.</td>
+              </tr>
+              <tr>
+                <td>Tokoh Kunci</td>
+                <td>Mr. Mohammad Roem, Drs. Mohammad Hatta, Sri Sultan HB IX, Dr. van Royen, Merle Cochran (UNCI).</td>
+                <td>Kolonel A.H. Nasution, Rukana (MP3), Mohammad Toha, Mohammad Ramdan, Ismail Marzuki, Kolonel MacDonald.</td>
+              </tr>
+              <tr>
+                <td>Strategi Utama</td>
+                <td>Negosiasi diplomatik berbasis resolusi Dewan Keamanan PBB dan tekanan internasional terhadap Belanda.</td>
+                <td>Politik bumi hangus (<em>scorched earth</em>), evakuasi massal penduduk, dan sabotase gudang amunisi musuh.</td>
+              </tr>
+              <tr>
+                <td>Tantangan Terberat</td>
+                <td>Kebuntuan (<em>deadlock</em>) syarat gencatan senjata serta keraguan dari pejuang gerilya di lapangan.</td>
+                <td>Perbedaan instruksi antara Pemerintah Pusat (Jakarta) dan Markas Tertinggi TRI (Yogyakarta) serta keterbatasan senjata.</td>
+              </tr>
+              <tr>
+                <td>Hasil Langsung</td>
+                <td>Kembalinya Soekarno-Hatta dan pusat pemerintahan RI ke Yogyakarta (6 Juli 1949) serta jalan mulus menuju KMB.</td>
+                <td>Gagalnya rencana Sekutu &amp; Belanda menjadikan Bandung sebagai markas strategis militer; selamatnya kekuatan pasukan Siliwangi.</td>
+              </tr>
+              <tr>
+                <td>Pelajaran Kebangsaan</td>
+                <td>Kecerdasan berdiplomasi mampu mengubah kekalahan teritorial sementara menjadi kemenangan kedaulatan hukum.</td>
+                <td>Cinta tanah air sejati menuntut kerelaan berkorban demi harga diri bangsa di atas kepentingan pribadi.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="archival-box ae-reveal" style="border-left: 4px solid var(--accent-crimson);">
+          <h4 style="color: var(--accent-crimson);">Kesimpulan Sintesis Sejarah</h4>
+          <p style="color: var(--ink-secondary); font-size: 1rem;">
+            Peristiwa <strong>Bandung Lautan Api (1946)</strong> dan <strong>Perjanjian Roem-Royen (1949)</strong> membuktikan bahwa kemerdekaan Indonesia tidak diperoleh sebagai hadiah, melainkan diperjuangkan dengan darah, api, air mata, dan ketajaman pikiran. Tanpa perlawanan fisik seperti di Bandung yang mematahkan kesombongan militer penjajah, Belanda tidak akan pernah mau duduk sejajar di meja perundingan. Sebaliknya, tanpa kecerdikan diplomasi seperti dalam Perjanjian Roem-Royen, pengorbanan fisik rakyat tidak akan pernah terkunci menjadi pengakuan kedaulatan yang sah di mata hukum internasional.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Minimalist Archival Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-note">
+        <strong>Bara &amp; Tinta Merdeka (1945–1949)</strong> — Dokumentasi edukasi sejarah perjuangan mempertahankan kemerdekaan Republik Indonesia melalui jalur diplomasi dan revolusi fisik. Siap di-deploy langsung ke Vercel.
+      </div>
+      <button class="back-top-btn" id="back-to-top" type="button" data-cursor="ATAS">
+        Kembali ke Atas ↑
+      </button>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       MOTION GRAPHICS JAVASCRIPT ENGINE (AE KEYFRAMES, PARTICLES, MAGNETICS)
+       ======================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ----------------------------------------------------------------------
+         1. AE CURTAIN PRELOADER SEQUENCE
+         ---------------------------------------------------------------------- */
+      const preloader = document.getElementById('preloader');
+      const counterEl = document.getElementById('preloader-counter');
+      const barEl = document.getElementById('preloader-bar');
+      let progress = 0;
+
+      function runPreloader() {
+        const interval = setInterval(() => {
+          progress += Math.floor(Math.random() * 14) + 6;
+          if (progress >= 100) {
+            progress = 100;
+            clearInterval(interval);
+            counterEl.textContent = '100%';
+            barEl.style.width = '100%';
+
+            setTimeout(() => {
+              preloader.classList.add('is-loaded');
+              triggerHeroEntrance();
+            }, 320);
+          } else {
+            counterEl.textContent = String(progress).padStart(3, '0') + '%';
+            barEl.style.width = progress + '%';
+          }
+        }, 38);
+      }
+
+      function triggerHeroEntrance() {
+        document.querySelectorAll('.hero .ae-mask-inner, .hero .ae-reveal').forEach((el) => {
+          el.classList.add('is-visible');
+        });
+      }
+
+      window.addEventListener('DOMContentLoaded', runPreloader);
+
+      /* ----------------------------------------------------------------------
+         2. INTERSECTION OBSERVER FOR AE SCROLL-TRIGGERED REVEALS
+         ---------------------------------------------------------------------- */
+      const revealTargets = document.querySelectorAll('.ae-reveal, .ae-scale-in, .ae-wipe-line, .section-title');
+      const revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible', 'is-inview');
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.14, rootMargin: '0px 0px -40px 0px' }
+      );
+
+      revealTargets.forEach((el) => {
+        if (!el.closest('.hero')) {
+          revealObserver.observe(el);
+        }
+      });
+
+      /* ----------------------------------------------------------------------
+         3. SCROLL PLAYHEAD, PARALLAX WATERMARK & DARK ZONE HEADER SWITCH
+         ---------------------------------------------------------------------- */
+      const playheadFill = document.getElementById('playhead-fill');
+      const siteHeader = document.getElementById('site-header');
+      const fireSection = document.getElementById('bandung-lautan-api');
+      const heroWatermark = document.getElementById('hero-watermark');
+      const sections = document.querySelectorAll('section[id]');
+      const navLinks = document.querySelectorAll('[data-nav]');
+      const railItems = document.querySelectorAll('[data-rail]');
+
+      let scrollRatio = 0;
+      let isFireZone = false;
+
+      function onScroll() {
+        const scrollTop = window.scrollY || document.documentElement.scrollTop;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        scrollRatio = docHeight > 0 ? Math.min(Math.max(scrollTop / docHeight, 0), 1) : 0;
+
+        // Update top AE playhead bar
+        playheadFill.style.width = (scrollRatio * 100).toFixed(2) + '%';
+
+        // Header glassmorphism state
+        if (scrollTop > 40) {
+          siteHeader.classList.add('is-scrolled');
+        } else {
+          siteHeader.classList.remove('is-scrolled');
+        }
+
+        // Parallax watermark in Hero
+        if (heroWatermark && scrollTop < window.innerHeight * 1.2) {
+          heroWatermark.style.transform = `translate(-50%, calc(-50% + ${scrollTop * 0.24}px)) scale(${1 + scrollTop * 0.00025})`;
+        }
+
+        // Detect Dark Fire Section (Bandung Lautan Api)
+        if (fireSection) {
+          const rect = fireSection.getBoundingClientRect();
+          isFireZone = rect.top <= 120 && rect.bottom >= 120;
+          siteHeader.classList.toggle('is-dark-zone', isFireZone);
+        }
+
+        // Active Section Tracking for Nav & Side Rail
+        let currentId = 'beranda';
+        sections.forEach((sec) => {
+          const top = sec.offsetTop - 220;
+          if (scrollTop >= top) {
+            currentId = sec.getAttribute('id');
+          }
+        });
+
+        navLinks.forEach((link) => {
+          link.classList.toggle('active', link.getAttribute('data-nav') === currentId);
+        });
+
+        railItems.forEach((item) => {
+          item.classList.toggle('active', item.getAttribute('data-rail') === currentId);
+        });
+      }
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+
+      /* ----------------------------------------------------------------------
+         4. CUSTOM MAGNETIC CURSOR (LERP PHYSICS)
+         ---------------------------------------------------------------------- */
+      const cursorDot = document.getElementById('cursor-dot');
+      const cursorRing = document.getElementById('cursor-ring');
+      let mouseX = window.innerWidth / 2;
+      let mouseY = window.innerHeight / 2;
+      let ringX = mouseX;
+      let ringY = mouseY;
+
+      window.addEventListener('mousemove', (e) => {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+        cursorDot.style.left = mouseX + 'px';
+        cursorDot.style.top = mouseY + 'px';
+      }, { passive: true });
+
+      document.querySelectorAll('[data-cursor]').forEach((el) => {
+        el.addEventListener('mouseenter', () => {
+          cursorRing.classList.add('is-active');
+          cursorRing.textContent = el.getAttribute('data-cursor') || '';
+        });
+        el.addEventListener('mouseleave', () => {
+          cursorRing.classList.remove('is-active');
+          cursorRing.textContent = '';
+        });
+      });
+
+      /* ----------------------------------------------------------------------
+         5. 3D PERSPECTIVE TILT CARDS
+         ---------------------------------------------------------------------- */
+      document.querySelectorAll('.tilt-card').forEach((card) => {
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width - 0.5;
+          const y = (e.clientY - rect.top) / rect.height - 0.5;
+          card.style.transform = `perspective(900px) rotateY(${x * 6}deg) rotateX(${-y * 6}deg) translateY(-4px)`;
+        });
+
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = '';
+        });
+      });
+
+      /* ----------------------------------------------------------------------
+         6. INTERACTIVE STATEMENT TABS (ROEM-ROYEN)
+         ---------------------------------------------------------------------- */
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const tabPanels = document.querySelectorAll('.tab-panel');
+
+      tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-tab');
+          tabBtns.forEach((b) => {
+            b.classList.remove('active');
+            b.setAttribute('aria-selected', 'false');
+          });
+          tabPanels.forEach((p) => p.classList.remove('active'));
+
+          btn.classList.add('active');
+          btn.setAttribute('aria-selected', 'true');
+          const activePanel = document.getElementById(targetId);
+          if (activePanel) activePanel.classList.add('active');
+        });
+      });
+
+      /* ----------------------------------------------------------------------
+         7. CANVAS PARTICLE ENGINE (ARCHIVAL INK DUST & BANDUNG RISING EMBERS)
+         ---------------------------------------------------------------------- */
+      const canvas = document.getElementById('mograph-canvas');
+      const ctx = canvas.getContext('2d');
+      let width = (canvas.width = window.innerWidth);
+      let height = (canvas.height = window.innerHeight);
+      let fxEnabled = true;
+
+      window.addEventListener('resize', () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
+
+      const fxToggle = document.getElementById('fx-toggle');
+      const fxLabel = document.getElementById('fx-label');
+      fxToggle.addEventListener('click', () => {
+        fxEnabled = !fxEnabled;
+        fxLabel.textContent = fxEnabled ? 'MOGRAPH: AKTIF' : 'MOGRAPH: HEMAT';
+        if (!fxEnabled) ctx.clearRect(0, 0, width, height);
+      });
+
+      const PARTICLE_COUNT = 52;
+      const particles = Array.from({ length: PARTICLE_COUNT }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        size: Math.random() * 2.4 + 0.8,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: -(Math.random() * 0.7 + 0.25),
+        alpha: Math.random() * 0.55 + 0.15,
+        phase: Math.random() * Math.PI * 2
+      }));
+
+      function animateLoop(time) {
+        // Smooth cursor ring lerp
+        ringX += (mouseX - ringX) * 0.16;
+        ringY += (mouseY - ringY) * 0.16;
+        cursorRing.style.left = ringX + 'px';
+        cursorRing.style.top = ringY + 'px';
+
+        if (fxEnabled) {
+          ctx.clearRect(0, 0, width, height);
+
+          particles.forEach((p) => {
+            p.phase += 0.025;
+            p.x += p.vx + Math.sin(p.phase) * 0.25;
+            p.y += isFireZone ? p.vy * 1.9 : p.vy * 0.65;
+
+            // Gentle cursor repulsion
+            const dx = p.x - mouseX;
+            const dy = p.y - mouseY;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < 110 && dist > 0) {
+              p.x += (dx / dist) * 1.2;
+              p.y += (dy / dist) * 1.2;
+            }
+
+            if (p.y < -10) {
+              p.y = height + 10;
+              p.x = Math.random() * width;
+            }
+            if (p.x < -10) p.x = width + 10;
+            if (p.x > width + 10) p.x = -10;
+
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, isFireZone ? p.size * 1.25 : p.size, 0, Math.PI * 2);
+
+            if (isFireZone) {
+              // Glowing fire embers in Bandung Lautan Api section
+              ctx.fillStyle = `rgba(217, 93, 36, ${p.alpha + 0.2})`;
+              ctx.shadowColor = 'rgba(217, 93, 36, 0.8)';
+              ctx.shadowBlur = 8;
+            } else {
+              // Subtle archival gold/ink dust in light sections
+              ctx.fillStyle = `rgba(140, 106, 54, ${p.alpha * 0.65})`;
+              ctx.shadowBlur = 0;
+            }
+            ctx.fill();
+          });
+        }
+
+        requestAnimationFrame(animateLoop);
+      }
+
+      requestAnimationFrame(animateLoop);
+
+      /* ----------------------------------------------------------------------
+         8. BACK TO TOP SMOOTH ACTION
+         ---------------------------------------------------------------------- */
+      document.getElementById('back-to-top').addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    })();
+  </script>
+</body>
+</html>
